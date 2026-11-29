@@ -21,7 +21,7 @@ seq(from, to, by, length.out = NULL, along.with = NULL, ...)
 
 - by:
 
-  A length-1 numeric week increment.
+  A length-1 finite numeric week increment.
 
 - length.out:
 
@@ -45,7 +45,7 @@ This method mirrors classed [`seq()`](https://rdrr.io/r/base/seq.html)
 methods such as [`seq.Date()`](https://rdrr.io/r/base/seq.Date.html).
 Supply `from` and `to`, or one endpoint together with
 `length.out`/`along.with`. When `by` is supplied, it should be a single
-numeric week increment.
+finite numeric week increment.
 
 ## Examples
 

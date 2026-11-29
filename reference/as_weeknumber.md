@@ -25,7 +25,9 @@ date-time objects to `weeknumber` values. Strings must contain an
 integer year, `W` (optionally preceded by `-`), and a one- or two-digit
 week. Invalid strings produce `NA`. Date-time inputs use their local
 date. Casting a whole week number to a date-time gives Monday at
-midnight in the target timezone.
+midnight in the target timezone. Fractional offsets give the
+corresponding local day and time. A skipped local time becomes `NA`, and
+a repeated local time uses its earlier occurrence.
 
 ## Examples
 

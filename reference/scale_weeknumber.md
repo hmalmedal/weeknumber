@@ -62,7 +62,12 @@ A ggplot2 position scale for `weeknumber` data.
 
 These helpers use the package's `weeknumber` transformation so ggplot2
 can plot `weeknumber` vectors directly and format axis labels as ISO
-year-week values.
+year-week values. After
+[`library(weeknumber)`](https://hmalmedal.github.io/weeknumber/),
+ggplot2 finds these scales automatically. When using namespace-qualified
+functions without attaching the package, add
+`weeknumber::scale_x_weeknumber()` or `weeknumber::scale_y_weeknumber()`
+to the plot.
 
 When `breaks` is left at its default, the scale chooses a regular weekly
 or calendar-aligned interval that is close to `n.breaks`. Candidate

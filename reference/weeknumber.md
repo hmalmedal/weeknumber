@@ -29,6 +29,15 @@ date-time objects, use
 or
 [`as_weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/as_weeknumber.md).
 
+Add or subtract a numeric offset to shift a week. Subtract two week
+numbers to get the number of weeks between them. Comparisons with dates
+or date-times use their common calendar type. Use
+[`mean()`](https://rdrr.io/r/base/mean.html),
+[`min()`](https://rdrr.io/r/base/Extremes.html),
+[`max()`](https://rdrr.io/r/base/Extremes.html), or
+[`range()`](https://rdrr.io/r/base/range.html) to summarize week
+numbers. Summing or multiplying week numbers raises an error.
+
 ## Examples
 
 ``` r

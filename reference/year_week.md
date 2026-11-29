@@ -4,6 +4,8 @@ Returns the ISO 8601 year and week for a `weeknumber` vector. For
 convenience, character, factor, `Date`, `POSIXct`, and `POSIXlt` inputs
 are first converted with
 [`as_weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/as_weeknumber.md).
+Fractional offsets return the ISO year and week containing that point in
+time.
 
 ## Usage
 

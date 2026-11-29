@@ -7,7 +7,9 @@
 #' Strings must contain an integer year, `W` (optionally preceded by `-`),
 #' and a one- or two-digit week. Invalid strings produce `NA`.
 #' Date-time inputs use their local date. Casting a whole week number to a
-#' date-time gives Monday at midnight in the target timezone.
+#' date-time gives Monday at midnight in the target timezone. Fractional offsets
+#' give the corresponding local day and time. A skipped local time becomes
+#' `NA`, and a repeated local time uses its earlier occurrence.
 #'
 #' @param x An object.
 #'
@@ -89,6 +91,10 @@ vec_cast.weeknumber.factor <- function(x, to, ...) {
   vec_cast(vec_cast(x, character()), new_weeknumber())
 }
 
+#' @method vec_cast.weeknumber ordered
+#' @export
+vec_cast.weeknumber.ordered <- vec_cast.weeknumber.factor
+
 #' @method vec_cast.factor weeknumber
 #' @export
 vec_cast.factor.weeknumber <- function(x, to, ...) {
@@ -118,11 +124,11 @@ vec_cast.weeknumber.POSIXlt <- vec_cast.weeknumber.Date
 #' @method vec_cast.POSIXct weeknumber
 #' @export
 vec_cast.POSIXct.weeknumber <- function(x, to, ...) {
-  vec_cast(vec_cast(x, new_date()), to)
+  date <- vec_cast(x, new_date())
+  local <- lubridate::force_tz(date, lubridate::tz(to), roll_dst = c("NA", "pre"))
+  vec_cast(vec_set_names(local, names(x)), to)
 }
 
 #' @method vec_cast.POSIXlt weeknumber
 #' @export
-vec_cast.POSIXlt.weeknumber <- function(x, to, ...) {
-  vec_cast(vec_cast(x, new_date()), to)
-}
+vec_cast.POSIXlt.weeknumber <- vec_cast.POSIXct.weeknumber

@@ -54,7 +54,10 @@ position scales for \code{weeknumber} data on the x and y axes.
 \details{
 These helpers use the package's \code{weeknumber} transformation so ggplot2 can
 plot \code{weeknumber} vectors directly and format axis labels as ISO year-week
-values.
+values. After \code{library(weeknumber)}, ggplot2 finds these scales automatically.
+When using namespace-qualified functions without attaching the package, add
+\code{weeknumber::scale_x_weeknumber()} or \code{weeknumber::scale_y_weeknumber()}
+to the plot.
 
 When \code{breaks} is left at its default, the scale chooses a regular weekly or
 calendar-aligned interval that is close to \code{n.breaks}. Candidate intervals

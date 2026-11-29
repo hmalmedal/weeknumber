@@ -24,6 +24,14 @@ test_that("character parsing consumes the entire string", {
                c(make_weeknumber(2020, 1), weeknumber(c(NA, NA))))
 })
 
+test_that("ordered factors are converted using their labels", {
+  labels <- c("2021-W01", "2020-W53", "bad", NA)
+  x <- ordered(labels, levels = c("bad", "2020-W53", "2021-W01"))
+  expect_equal(as_weeknumber(x), as_weeknumber(labels))
+  expect_equal(year_week(x), year_week(labels))
+  expect_equal(as_weeknumber(x[FALSE]), weeknumber())
+})
+
 test_that("known ISO transitions use the ISO year rather than calendar year", {
   dates <- as.Date(c("2000-01-01", "2000-01-03", "2020-12-31",
                      "2021-01-01", "2021-01-04", NA))
@@ -60,6 +68,34 @@ test_that("date-time casts and common types preserve timezones", {
     expect_equal(as.POSIXct(as.POSIXlt(x, tz = tz)), expected)
     expect_equal(as.POSIXct(x, tz = tz), expected)
   }
+})
+
+test_that("fractional weeks preserve local clock times in date-time casts", {
+  x <- weeknumber(c(before = -1/14, origin = 0, noon = 1/14, missing = NA))
+  for (tz in c("UTC", "America/New_York", "Pacific/Auckland")) {
+    ct <- as.POSIXct(character(), tz = tz)
+    expected <- as.POSIXct(c("2000-01-02 12:00:00", "2000-01-03 00:00:00",
+                             "2000-01-03 12:00:00", NA), tz = tz)
+    names(expected) <- names(x)
+    for (to in list(ct, as.POSIXlt(ct))) {
+      cast <- vctrs::vec_cast(x, to)
+      expect_identical(class(cast), class(to))
+      expect_equal(as.POSIXct(cast), expected)
+      expect_equal(vctrs::vec_c(x, to), expected)
+      expect_equal(vctrs::vec_cast(weeknumber(), to), to)
+    }
+  }
+})
+
+test_that("fractional weeks respect gaps and folds in local clock time", {
+  tz <- "America/New_York"
+  ct <- as.POSIXct(character(), tz = tz)
+  spring <- as_weeknumber("2021-W10") + (6 + c(2.5, 12)/24)/7
+  autumn <- as_weeknumber("2021-W44") + (6 + 1.5/24)/7
+  expect_equal(vctrs::vec_cast(spring, ct),
+               as.POSIXct(c(NA, "2021-03-14 12:00:00"), tz = tz))
+  expect_equal(format(vctrs::vec_cast(autumn, ct), tz = "UTC"),
+               "2021-11-07 05:30:00")
 })
 
 test_that("constructors and casts preserve storage and missing values", {

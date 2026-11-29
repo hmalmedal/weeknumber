@@ -17,7 +17,8 @@ as \code{x}. Missing inputs produce missing values in both components.
 \description{
 Returns the ISO 8601 year and week for a \code{weeknumber} vector. For
 convenience, character, factor, \code{Date}, \code{POSIXct}, and \code{POSIXlt} inputs are
-first converted with \code{\link[=as_weeknumber]{as_weeknumber()}}.
+first converted with \code{\link[=as_weeknumber]{as_weeknumber()}}. Fractional offsets return the ISO
+year and week containing that point in time.
 }
 \examples{
 x <- make_weeknumber(c(2019, 2020, NA), c(52, 53, NA))

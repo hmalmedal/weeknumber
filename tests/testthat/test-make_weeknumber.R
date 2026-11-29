@@ -3,6 +3,23 @@ test_that("invalid week gives NA", {
   expect_true(is.na(make_weeknumber(2000, 53)))
 })
 
+test_that("fractional offsets belong to the containing ISO week", {
+  x <- weeknumber(c(-1e-20, 0, 0.5, 1095.75, 1096, NA))
+  yw <- year_week(x)
+  expect_equal(yw$year, c(1999, 2000, 2000, 2020, 2021, NA))
+  expect_equal(yw$week, c(52, 1, 1, 53, 1, NA))
+  expect_equal(as.double(make_weeknumber(yw$year, yw$week)), floor(as.double(x)))
+  expect_equal(format(x[1]), "1999-W52")
+})
+
+test_that("early ISO years use four digits and round-trip", {
+  x <- make_weeknumber(c(-1, 0, 1, 99, 999, 1000, 10000, NA), 1)
+  expect_equal(format(x), c("-1-W01", "0000-W01", "0001-W01", "0099-W01",
+                            "0999-W01", "1000-W01", "10000-W01", NA))
+  expect_identical(format(weeknumber(NA_real_)), NA_character_)
+  expect_equal(as_weeknumber(format(x)), x)
+})
+
 test_that("missing, non-finite and fractional components are invalid", {
   invalid <- c(NA_real_, NaN, Inf, -Inf, 2000.5, -0.5)
   expect_equal(make_weeknumber(invalid, 1), weeknumber(rep(NA_real_, 6)))

@@ -1,3 +1,23 @@
+#' @export
+chooseOpsMethod.weeknumber <- function(x, y, mx, my, cl, reverse) {
+  # Let vctrs use the common calendar type when base finds two Ops methods.
+  inherits(y, c("Date", "POSIXt", "difftime"))
+}
+
+#' @export
+vec_math.weeknumber <- function(.fn, .x, ...) {
+  if (.fn %in% c("is.finite", "is.infinite", "is.nan")) {
+    return(vec_math_base(.fn, .x, ...))
+  }
+
+  if (.fn %in% c("mean", "min", "max", "range", "cummin", "cummax",
+                 "floor", "ceiling", "round", "trunc", "signif")) {
+    return(new_weeknumber(vec_math_base(.fn, .x, ...)))
+  }
+
+  stop(sprintf("'%s' is not defined for weeknumber vectors", .fn), call. = FALSE)
+}
+
 #' @name internal
 #' @method vec_arith weeknumber
 #' @export

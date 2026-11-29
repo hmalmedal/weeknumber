@@ -12,7 +12,7 @@ sequence.}
 
 \item{to}{A length-1 \code{weeknumber} vector giving the end of the sequence.}
 
-\item{by}{A length-1 numeric week increment.}
+\item{by}{A length-1 finite numeric week increment.}
 
 \item{length.out}{Desired length of the output sequence.}
 
@@ -29,7 +29,7 @@ Generate regular sequences of \code{weeknumber} values.
 \details{
 This method mirrors classed \code{seq()} methods such as \code{\link[=seq.Date]{seq.Date()}}. Supply
 \code{from} and \code{to}, or one endpoint together with \code{length.out}/\code{along.with}.
-When \code{by} is supplied, it should be a single numeric week increment.
+When \code{by} is supplied, it should be a single finite numeric week increment.
 }
 \examples{
 seq(make_weeknumber(2000, 1), make_weeknumber(2000, 9), by = 2)

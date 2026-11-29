@@ -46,6 +46,11 @@ new_weeknumber <- function(x = double()) {
 #' calling the low-level constructor. For ISO year/week pairs, strings, or
 #' date-time objects, use [make_weeknumber()] or [as_weeknumber()].
 #'
+#' Add or subtract a numeric offset to shift a week. Subtract two week numbers
+#' to get the number of weeks between them. Comparisons with dates or date-times
+#' use their common calendar type. Use `mean()`, `min()`, `max()`, or `range()`
+#' to summarize week numbers. Summing or multiplying week numbers raises an error.
+#'
 #' @param x An object coercible to double.
 #'
 #' @return A `weeknumber` vector.

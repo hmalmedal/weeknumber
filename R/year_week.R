@@ -2,7 +2,8 @@
 #'
 #' Returns the ISO 8601 year and week for a `weeknumber` vector. For
 #' convenience, character, factor, `Date`, `POSIXct`, and `POSIXlt` inputs are
-#' first converted with [as_weeknumber()].
+#' first converted with [as_weeknumber()]. Fractional offsets return the ISO
+#' year and week containing that point in time.
 #'
 #' @param x A `weeknumber` vector, or an object coercible with
 #'   [as_weeknumber()].
@@ -22,7 +23,7 @@ year_week <- function(x) {
 
 #' @export
 year_week.weeknumber <- function(x) {
-  x <- vec_data(x)
+  x <- floor(vec_data(x))
 
   cycle <- x %/% max(year_intervals)
   x <- x %% max(year_intervals)

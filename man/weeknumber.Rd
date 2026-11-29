@@ -20,6 +20,11 @@ This is a user-facing helper that casts \code{x} to double and then constructs a
 This helper follows the vctrs convention of coercing user input before
 calling the low-level constructor. For ISO year/week pairs, strings, or
 date-time objects, use \code{\link[=make_weeknumber]{make_weeknumber()}} or \code{\link[=as_weeknumber]{as_weeknumber()}}.
+
+Add or subtract a numeric offset to shift a week. Subtract two week numbers
+to get the number of weeks between them. Comparisons with dates or date-times
+use their common calendar type. Use \code{mean()}, \code{min()}, \code{max()}, or \code{range()}
+to summarize week numbers. Summing or multiplying week numbers raises an error.
 }
 \examples{
 weeknumber(0:2)

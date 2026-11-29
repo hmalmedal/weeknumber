@@ -57,8 +57,8 @@ weeknumber_pick_break_set <- function(candidates, target_count) {
 weeknumber_visible_week_limits <- function(week_values) {
   # ggplot2 passes expanded numeric limits; snap them back to whole weeks.
   limits <- c(
-    lower = ceiling(week_values[1]),
-    upper = floor(week_values[length(week_values)])
+    lower = ceiling(week_values[[1]]),
+    upper = floor(week_values[[length(week_values)]])
   )
 
   limits
@@ -161,6 +161,30 @@ weeknumber_transform <- function() {
   )
 }
 
+weeknumber_secondary_scale <- function(scale) {
+  axis <- scale$secondary.axis
+  if (ggplot2::is_waiver(axis)) {
+    return(scale)
+  }
+
+  # ggplot2 computes secondary breaks on a temporary continuous scale.
+  # Keep its positions numeric and give its break and label functions weeks.
+  scale$secondary.axis <- ggplot2::ggproto(NULL, axis,
+    create_scale = function(self, range, transformation = scales::transform_identity(),
+                            breaks = self$breaks) {
+      if (is_weeknumber(range)) {
+        range <- vec_data(range)
+        transformation <- weeknumber_transform()
+      } else if (is.numeric(range) && !is.object(range)) {
+        # A numeric secondary axis can inherit the primary week breaks.
+        transformation$transform <- vec_data
+      }
+      ggplot2::ggproto_parent(axis, self)$create_scale(range, transformation, breaks)
+    }
+  )
+  scale
+}
+
 #' Position scales for `weeknumber` vectors
 #'
 #' `scale_x_weeknumber()` and `scale_y_weeknumber()` create continuous ggplot2
@@ -168,7 +192,10 @@ weeknumber_transform <- function() {
 #'
 #' These helpers use the package's `weeknumber` transformation so ggplot2 can
 #' plot `weeknumber` vectors directly and format axis labels as ISO year-week
-#' values.
+#' values. After `library(weeknumber)`, ggplot2 finds these scales automatically.
+#' When using namespace-qualified functions without attaching the package, add
+#' `weeknumber::scale_x_weeknumber()` or `weeknumber::scale_y_weeknumber()`
+#' to the plot.
 #'
 #' When `breaks` is left at its default, the scale chooses a regular weekly or
 #' calendar-aligned interval that is close to `n.breaks`. Candidate intervals
@@ -225,7 +252,7 @@ scale_x_weeknumber <- function(
     position = "bottom",
     sec.axis = ggplot2::waiver()
 ) {
-  ggplot2::scale_x_continuous(
+  scale <- ggplot2::scale_x_continuous(
     name = name,
     breaks = breaks,
     minor_breaks = minor_breaks,
@@ -240,6 +267,7 @@ scale_x_weeknumber <- function(
     position = position,
     sec.axis = sec.axis
   )
+  weeknumber_secondary_scale(scale)
 }
 
 #' @name scale_weeknumber
@@ -258,7 +286,7 @@ scale_y_weeknumber <- function(
     position = "left",
     sec.axis = ggplot2::waiver()
 ) {
-  ggplot2::scale_y_continuous(
+  scale <- ggplot2::scale_y_continuous(
     name = name,
     breaks = breaks,
     minor_breaks = minor_breaks,
@@ -273,6 +301,7 @@ scale_y_weeknumber <- function(
     position = position,
     sec.axis = sec.axis
   )
+  weeknumber_secondary_scale(scale)
 }
 
 #' @importFrom ggplot2 scale_type

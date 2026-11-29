@@ -88,12 +88,60 @@ test_that("expanded scales place default breaks on visible whole weeks", {
   expect_equal(panel$get_labels(), format(weeknumber(-2:3)))
 })
 
+test_that("both position scales accept named limits and duplicate ISO week axes", {
+  df <- data.frame(week = weeknumber(0:8), value = 0:8)
+  limits <- weeknumber(c(start = 2, end = 6))
+  for (axis in c("x", "y")) {
+    scale <- if (axis == "x") scale_x_weeknumber else scale_y_weeknumber
+    mapping <- if (axis == "x") ggplot2::aes(week, value) else ggplot2::aes(value, week)
+    p <- ggplot2::ggplot(df, mapping) + ggplot2::geom_point()
+    plot <- p + scale(limits = limits, expand = c(0, 0), sec.axis = ggplot2::dup_axis())
+    expect_equal(ggplot2::get_panel_scales(plot)[[axis]]$get_breaks(), 2:6)
+    panels <- ggplot2::ggplot_build(plot)$layout$panel_params[[1]]
+    secondary <- panels[[paste0(axis, ".sec")]]
+    expect_equal(secondary$get_breaks(), panels[[axis]]$get_breaks())
+    expect_equal(secondary$get_breaks_minor(), panels[[axis]]$get_breaks_minor())
+    expect_equal(secondary$get_labels(), format(weeknumber(2:6)))
+
+    plot <- p + scale(
+      breaks = weeknumber(c(2, 6)), labels = c("first", "last"),
+      sec.axis = ggplot2::dup_axis()
+    )
+    secondary <- ggplot2::ggplot_build(plot)$layout$panel_params[[1]][[paste0(axis, ".sec")]]
+    expect_equal(secondary$get_breaks(), c(2, 6))
+    expect_equal(secondary$get_labels(), c("first", "last"))
+  }
+})
+
+test_that("secondary axis functions receive values in their own units", {
+  df <- data.frame(week = weeknumber(0:8), value = 0:8)
+  p <- ggplot2::ggplot(df, ggplot2::aes(week, value)) + ggplot2::geom_point()
+  shifted <- ggplot2::sec_axis(
+    ~ . + 1,
+    breaks = function(limits) limits[1] + c(2, 4),
+    labels = function(x) paste("Week", year_week(x)$week)
+  )
+  secondary <- ggplot2::ggplot_build(
+    p + scale_x_weeknumber(sec.axis = shifted, expand = c(0, 0))
+  )$layout$panel_params[[1]]$x.sec
+  expect_equal(secondary$get_breaks(), c(2, 4))
+  expect_equal(secondary$get_labels(), c("Week 4", "Week 6"))
+
+  secondary <- ggplot2::ggplot_build(
+    p + scale_x_weeknumber(sec.axis = ggplot2::sec_axis(~ as.double(.)), expand = c(0, 0))
+  )$layout$panel_params[[1]]$x.sec
+  expect_equal(secondary$get_breaks(), seq(0, 8, by = 2))
+  expect_equal(secondary$get_labels(), as.character(seq(0, 8, by = 2)))
+})
+
 test_that("breaks accept ggplot2's optional n argument", {
   breaks <- weeknumber_breaks()(c(make_weeknumber(2020, 1), make_weeknumber(2030, 1)), 3)
   yw <- year_week(breaks)
 
   expect_equal(yw$year, c(2020, 2025, 2030))
   expect_true(all(yw$week == 1))
+  transform <- weeknumber_transform()
+  expect_equal(transform$breaks(weeknumber(0:4)), weeknumber(0:4))
 })
 
 test_that("breaks prefer quarter starts across longer cross-year ranges", {

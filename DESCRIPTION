@@ -11,9 +11,11 @@ License: GPL (>= 3)
 URL: https://hmalmedal.github.io/weeknumber/,
     https://github.com/hmalmedal/weeknumber
 BugReports: https://github.com/hmalmedal/weeknumber/issues
+Depends:
+    R (>= 4.3.0)
 Imports:
     ggplot2 (>= 4.0.0),
-    lubridate,
+    lubridate (>= 1.9.0),
     methods,
     pillar,
     scales,
@@ -22,4 +24,4 @@ Suggests:
     testthat (>= 2.1.0)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1

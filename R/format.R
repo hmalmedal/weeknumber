@@ -6,7 +6,8 @@ format.weeknumber <- function(x, ...) {
 
   yw <- year_week(x)
 
-  y <- formatC(yw$year, format = "f", digits = 0)
+  year_format <- ifelse(!is.na(yw$year) & yw$year < 0, "%.0f", "%04.0f")
+  y <- sprintf(year_format, yw$year)
   ww <- formatC(yw$week, width = 2, format = "d", flag = "0")
 
   out <- paste0(y, "-W", ww)

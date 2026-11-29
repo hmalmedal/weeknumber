@@ -4,12 +4,12 @@
 #'
 #' This method mirrors classed `seq()` methods such as [seq.Date()]. Supply
 #' `from` and `to`, or one endpoint together with `length.out`/`along.with`.
-#' When `by` is supplied, it should be a single numeric week increment.
+#' When `by` is supplied, it should be a single finite numeric week increment.
 #'
 #' @param from A length-1 `weeknumber` vector giving the start of the
 #'   sequence.
 #' @param to A length-1 `weeknumber` vector giving the end of the sequence.
-#' @param by A length-1 numeric week increment.
+#' @param by A length-1 finite numeric week increment.
 #' @param length.out Desired length of the output sequence.
 #' @param along.with Take the length from this object.
 #' @param ... Unused.
@@ -80,8 +80,8 @@ seq.weeknumber <- function(from, to, by, length.out = NULL,
   if (!is.numeric(by)) {
     stop("invalid mode for 'by'", call. = FALSE)
   }
-  if (is.na(by)) {
-    stop("'by' is NA", call. = FALSE)
+  if (!is.finite(by)) {
+    stop("'by' must be finite", call. = FALSE)
   }
 
   missing_arg <- names(which(c(

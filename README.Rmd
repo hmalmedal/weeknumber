@@ -35,7 +35,8 @@ remotes::install_github("hmalmedal/weeknumber")
 
 ## Examples
 
-Coercion to the week number class:
+Use `as_weeknumber()` to convert ISO week strings, factors, dates, date-times,
+or numeric offsets. Week zero is `2000-W01`, starting on Monday, 3 January 2000.
 
 ```{r coercion, message=FALSE}
 library(weeknumber)
@@ -44,21 +45,47 @@ as_weeknumber("2000-W01")
 as_weeknumber(as.Date("2000-12-28"))
 ```
 
-Make week number object from year and week:
+For numeric offsets, `weeknumber()` accepts integers and doubles. The low-level
+constructor `new_weeknumber()` requires doubles.
+
+Use `make_weeknumber()` for separate ISO year and week values. Invalid weeks
+produce `NA`. For example, 2020 had 53 ISO weeks and 2019 had 52.
 
 ```{r make_weeknumber}
 make_weeknumber(2000:2001, 4:5)
 make_weeknumber(2019:2020, 53)
 ```
 
-Get year and week number from an object:
+The ISO week-year can differ from the calendar year. The first three days of
+January 2021 belonged to the last ISO week of 2020. Add a number to shift a
+week or subtract two weeks to measure the distance between them.
+
+```{r arithmetic}
+last <- as_weeknumber(as.Date("2021-01-01"))
+last
+last + 1
+last - make_weeknumber(2020, 1)
+```
+
+Fractional offsets represent part of a week. Converting to a date gives the
+containing day, while converting to a date-time retains the local clock time.
+
+```{r fractional}
+half <- weeknumber(0.5)
+as.Date(half)
+as.POSIXct(half, tz = "UTC")
+```
+
+Extract the ISO year and week with `year_week()`.
 
 ```{r year_week}
 x <- as_weeknumber(c(-1:1, 51:52, NA))
 year_week(x)
 ```
 
-Print a tibble:
+### Plotting weeks
+
+Week numbers print as ISO year-week labels in a tibble.
 
 ```{r tibble}
 set.seed(0)
@@ -70,11 +97,22 @@ d <- tibble(
 print(d)
 ```
 
-Plot with week number scale:
+After attaching `weeknumber`, ggplot2 selects the week scale automatically.
 
 ```{r plot}
 library(ggplot2)
 p <- ggplot(d, aes(x, y)) +
   geom_line()
 print(p)
+```
+
+Use `n.breaks` to request an approximate number of ticks. For exact tick
+locations and text, supply `breaks` and `labels` together.
+
+```{r custom-scales, fig.keep="none"}
+p + scale_x_weeknumber(n.breaks = 3)
+p + scale_x_weeknumber(
+  breaks = make_weeknumber(2000, c(1, 5, 9)),
+  labels = c("Start", "Middle", "End")
+)
 ```

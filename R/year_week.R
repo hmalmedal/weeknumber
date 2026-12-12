@@ -1,12 +1,12 @@
 #' Extract ISO year and week components
 #'
 #' Returns the ISO 8601 year and week for a `weeknumber` vector. For
-#' convenience, character, factor, `Date`, `POSIXct`, and `POSIXlt` inputs are
+#' convenience, numeric, character, factor, `Date`, `POSIXct`, and `POSIXlt` inputs are
 #' first converted with [as_weeknumber()]. Fractional offsets return the ISO
 #' year and week containing that point in time.
 #'
-#' @param x A `weeknumber` vector, or an object coercible with
-#'   [as_weeknumber()].
+#' @param x A `weeknumber` vector, numeric week offsets, ISO week strings,
+#'   a factor of week strings, or a date or date-time vector.
 #'
 #' @return A named list with components `year` and `week`, each the same length
 #'   as `x`. Missing inputs produce missing values in both components.
@@ -39,6 +39,9 @@ year_week.weeknumber <- function(x) {
 year_week.character <- function(x) {
   year_week(as_weeknumber(x))
 }
+
+#' @export
+year_week.numeric <- year_week.character
 
 #' @export
 year_week.factor <- year_week.character

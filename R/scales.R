@@ -45,10 +45,8 @@ weeknumber_pick_break_set <- function(candidates, target_count) {
     return(double())
   }
 
-  # Treat `n.breaks` as a target. A small penalty for sparse candidates avoids
-  # axes that become unexpectedly empty when two choices are equally close.
-  scores <- abs(candidate_sizes - target_count) +
-    0.25 * (candidate_sizes < target_count)
+  # which.min() resolves ties in candidate order, with calendar grids first.
+  scores <- abs(candidate_sizes - target_count)
   scores[!has_breaks] <- Inf
 
   candidates[[which.min(scores)]]
@@ -109,7 +107,7 @@ weeknumber_build_break_candidates <- function(limits, target_count = 5L) {
 
   # Calendar candidates come first so equally good choices prefer meaningful
   # ISO boundaries over grids tied only to the internal numeric representation.
-  c(calendar_candidates, weekly_candidates, multi_year_candidates)
+  c(calendar_candidates, multi_year_candidates, weekly_candidates)
 }
 
 weeknumber_break_count <- function(n, default = 5L) {
@@ -161,7 +159,18 @@ weeknumber_transform <- function() {
   )
 }
 
-weeknumber_secondary_scale <- function(scale) {
+weeknumber_position_scale <- function(parent) {
+  # ggplot2 returns the limit itself for zero-width ranges, bypassing the
+  # transformation's break function. Only filter automatically chosen breaks.
+  scale <- ggplot2::ggproto(NULL, parent,
+    get_breaks = function(self, limits = self$get_limits()) {
+      breaks <- ggplot2::ggproto_parent(parent, self)$get_breaks(limits)
+      if (ggplot2::is_waiver(self$breaks)) {
+        breaks <- breaks[is.finite(breaks) & breaks == floor(breaks)]
+      }
+      breaks
+    }
+  )
   axis <- scale$secondary.axis
   if (ggplot2::is_waiver(axis)) {
     return(scale)
@@ -267,7 +276,7 @@ scale_x_weeknumber <- function(
     position = position,
     sec.axis = sec.axis
   )
-  weeknumber_secondary_scale(scale)
+  weeknumber_position_scale(scale)
 }
 
 #' @name scale_weeknumber
@@ -301,7 +310,7 @@ scale_y_weeknumber <- function(
     position = position,
     sec.axis = sec.axis
   )
-  weeknumber_secondary_scale(scale)
+  weeknumber_position_scale(scale)
 }
 
 #' @importFrom ggplot2 scale_type

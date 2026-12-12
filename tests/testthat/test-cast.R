@@ -1,3 +1,21 @@
+test_that("Date casts return whole days and date-times retain the time", {
+  x <- weeknumber(c(-0.5, -1e-20, 0, 0.5, NA))
+  expect_equal(as.Date(x), as.Date(c("1999-12-30", "2000-01-02", "2000-01-03",
+                                    "2000-01-06", NA)))
+  expect_equal(as.POSIXct(x[4], tz = "UTC"), as.POSIXct("2000-01-06 12:00:00", tz = "UTC"))
+  expect_equal(as.Date(weeknumber()), as.Date(character()))
+})
+
+test_that("calendar and string casts preserve names in both directions", {
+  x <- weeknumber(c(before = -1, origin = 0, missing = NA))
+  for (to in list(character(), factor(), as.Date(character()),
+                  as.POSIXct(character(), tz = "UTC"), as.POSIXlt(character(), tz = "UTC"))) {
+    value <- vctrs::vec_cast(x, to)
+    expect_identical(names(value), names(x))
+    expect_identical(as_weeknumber(value), x)
+  }
+})
+
 test_that("cast works", {
   x <- new_weeknumber(1000)
   expect_equal(as_weeknumber(1000), x)

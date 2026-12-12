@@ -5,7 +5,7 @@
 #' Input arguments are recycled to their common size, using
 #' [vctrs::vec_recycle_common()]. Weeks outside the valid range for the
 #' corresponding year result in `NA`, as do missing, non-finite, or fractional
-#' year and week values.
+#' year and week values. Factors are converted using their labels.
 #'
 #' @param year Year, coerced to numeric.
 #' @param week ISO week, coerced to numeric.
@@ -19,8 +19,8 @@
 make_weeknumber <- function(year = 2000, week = 1) {
   n <- vec_recycle_common(year = year, week = week)
 
-  year <- as.numeric(n$year)
-  week <- as.numeric(n$week)
+  year <- numeric_component(n$year)
+  week <- numeric_component(n$week)
 
   year[!is.finite(year) | year != trunc(year)] <- NA_real_
   week[!is.finite(week) | week != trunc(week)] <- NA_real_
@@ -34,4 +34,11 @@ make_weeknumber <- function(year = 2000, week = 1) {
   x <- year_intervals[j] + week + cycle * max(year_intervals) - 1
 
   new_weeknumber(x)
+}
+
+numeric_component <- function(x) {
+  if (is.factor(x)) {
+    x <- as.character(x)
+  }
+  as.numeric(x)
 }

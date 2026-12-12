@@ -1,7 +1,7 @@
 #' @export
 format.weeknumber <- function(x, ...) {
   if (vec_size(x) == 0) {
-    return(character())
+    return(vec_set_names(character(), names(x)))
   }
 
   yw <- year_week(x)
@@ -12,5 +12,5 @@ format.weeknumber <- function(x, ...) {
 
   out <- paste0(y, "-W", ww)
   out[!is.finite(vec_data(x))] <- NA
-  out
+  vec_set_names(out, names(x))
 }

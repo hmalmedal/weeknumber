@@ -6,7 +6,8 @@
 #' objects to `weeknumber` values.
 #' Strings must contain an integer year, `W` (optionally preceded by `-`),
 #' and a one- or two-digit week. Invalid strings produce `NA`.
-#' Date-time inputs use their local date. Casting a whole week number to a
+#' Date-time inputs use their local date. Casting to `Date` returns the
+#' calendar day containing the offset. Casting a whole week number to a
 #' date-time gives Monday at midnight in the target timezone. Fractional offsets
 #' give the corresponding local day and time. A skipped local time becomes
 #' `NA`, and a repeated local time uses its earlier occurrence.
@@ -76,7 +77,7 @@ vec_cast.weeknumber.character <- function(x, to, ...) {
   l <- strsplit(x, "-?W")
   y <- vapply(l, `[`, "", i = 1)
   w <- vapply(l, `[`, "", i = 2)
-  make_weeknumber(y, w)
+  vec_set_names(make_weeknumber(y, w), names(x))
 }
 
 #' @method vec_cast.character weeknumber
@@ -88,7 +89,7 @@ vec_cast.character.weeknumber <- function(x, to, ...) {
 #' @method vec_cast.weeknumber factor
 #' @export
 vec_cast.weeknumber.factor <- function(x, to, ...) {
-  vec_cast(vec_cast(x, character()), new_weeknumber())
+  vec_set_names(vec_cast(vec_cast(x, character()), new_weeknumber()), names(x))
 }
 
 #' @method vec_cast.weeknumber ordered
@@ -98,19 +99,20 @@ vec_cast.weeknumber.ordered <- vec_cast.weeknumber.factor
 #' @method vec_cast.factor weeknumber
 #' @export
 vec_cast.factor.weeknumber <- function(x, to, ...) {
-  vec_cast(vec_cast(x, character()), to)
+  vec_set_names(vec_cast(vec_cast(x, character()), to), names(x))
 }
 
 #' @method vec_cast.weeknumber Date
 #' @export
 vec_cast.weeknumber.Date <- function(x, to, ...) {
-  make_weeknumber(lubridate::isoyear(x), lubridate::isoweek(x))
+  out <- make_weeknumber(lubridate::isoyear(x), lubridate::isoweek(x))
+  vec_set_names(out, names(x))
 }
 
 #' @method vec_cast.Date weeknumber
 #' @export
 vec_cast.Date.weeknumber <- function(x, to, ...) {
-  lubridate::as_date(vec_data(x) * 7 + vec_data(origin_date))
+  new_date(floor(vec_data(x) * 7) + vec_data(origin_date))
 }
 
 #' @method vec_cast.weeknumber POSIXct
@@ -124,7 +126,8 @@ vec_cast.weeknumber.POSIXlt <- vec_cast.weeknumber.Date
 #' @method vec_cast.POSIXct weeknumber
 #' @export
 vec_cast.POSIXct.weeknumber <- function(x, to, ...) {
-  date <- vec_cast(x, new_date())
+  # Keep the fractional day until the local clock time has been resolved.
+  date <- lubridate::as_date(vec_data(x) * 7 + vec_data(origin_date))
   local <- lubridate::force_tz(date, lubridate::tz(to), roll_dst = c("NA", "pre"))
   vec_cast(vec_set_names(local, names(x)), to)
 }

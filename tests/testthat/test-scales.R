@@ -1,3 +1,22 @@
+test_that("calendar breaks win equally distant counts", {
+  expect_equal(weeknumber_breaks(5)(c(0, 44)), make_weeknumber(2000, c(1, 14, 27, 40)))
+})
+
+test_that("zero-width panels only show whole weeks by default", {
+  for (axis in c("x", "y")) {
+    scale <- if (axis == "x") scale_x_weeknumber else scale_y_weeknumber
+    mapping <- if (axis == "x") ggplot2::aes(w, y) else ggplot2::aes(y, w)
+    panel_breaks <- function(offset, ...) {
+      p <- ggplot2::ggplot(data.frame(w = weeknumber(offset), y = 1), mapping) +
+        ggplot2::geom_point() + scale(expand = c(0, 0), ...)
+      ggplot2::ggplot_build(p)$layout$panel_params[[1]][[axis]]$get_breaks()
+    }
+    expect_length(panel_breaks(0.2), 0)
+    expect_equal(panel_breaks(-1), -1)
+    expect_equal(panel_breaks(0.2, breaks = weeknumber(0.2)), 0.2)
+  }
+})
+
 test_that("breaks keep every week for short ranges", {
   breaks <- weeknumber_breaks()(as_weeknumber(c(1000, 1004)))
 

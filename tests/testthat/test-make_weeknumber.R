@@ -1,3 +1,16 @@
+test_that("factor components use labels rather than level codes", {
+  years <- factor(c("2020", "2019", NA), levels = c("2019", "2020"))
+  expect_equal(make_weeknumber(years, ordered("53")),
+               as_weeknumber(c("2020-W53", NA, NA)))
+  expect_equal(make_weeknumber(factor("2000"), factor(character())), weeknumber())
+})
+
+test_that("numeric offsets can be passed directly to year_week", {
+  for (x in list(-1:1, c(-0.5, 1095, 1096, NA, Inf), numeric())) {
+    expect_equal(year_week(x), year_week(weeknumber(x)))
+  }
+})
+
 test_that("invalid week gives NA", {
   expect_true(is.na(make_weeknumber(2000, 0)))
   expect_true(is.na(make_weeknumber(2000, 53)))

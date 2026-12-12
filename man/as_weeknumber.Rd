@@ -20,7 +20,8 @@ Convert numbers, ISO week strings like \code{"2000-W01"}, factors, and date-time
 objects to \code{weeknumber} values.
 Strings must contain an integer year, \code{W} (optionally preceded by \code{-}),
 and a one- or two-digit week. Invalid strings produce \code{NA}.
-Date-time inputs use their local date. Casting a whole week number to a
+Date-time inputs use their local date. Casting to \code{Date} returns the
+calendar day containing the offset. Casting a whole week number to a
 date-time gives Monday at midnight in the target timezone. Fractional offsets
 give the corresponding local day and time. A skipped local time becomes
 \code{NA}, and a repeated local time uses its earlier occurrence.

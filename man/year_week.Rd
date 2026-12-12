@@ -7,8 +7,8 @@
 year_week(x)
 }
 \arguments{
-\item{x}{A \code{weeknumber} vector, or an object coercible with
-\code{\link[=as_weeknumber]{as_weeknumber()}}.}
+\item{x}{A \code{weeknumber} vector, numeric week offsets, ISO week strings,
+a factor of week strings, or a date or date-time vector.}
 }
 \value{
 A named list with components \code{year} and \code{week}, each the same length
@@ -16,7 +16,7 @@ as \code{x}. Missing inputs produce missing values in both components.
 }
 \description{
 Returns the ISO 8601 year and week for a \code{weeknumber} vector. For
-convenience, character, factor, \code{Date}, \code{POSIXct}, and \code{POSIXlt} inputs are
+convenience, numeric, character, factor, \code{Date}, \code{POSIXct}, and \code{POSIXlt} inputs are
 first converted with \code{\link[=as_weeknumber]{as_weeknumber()}}. Fractional offsets return the ISO
 year and week containing that point in time.
 }

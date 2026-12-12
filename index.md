@@ -17,7 +17,10 @@ remotes::install_github("hmalmedal/weeknumber")
 
 ## Examples
 
-Coercion to the week number class:
+Use
+[`as_weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/as_weeknumber.md)
+to convert ISO week strings, factors, dates, date-times, or numeric
+offsets. Week zero is `2000-W01`, starting on Monday, 3 January 2000.
 
 ``` r
 
@@ -33,7 +36,16 @@ as_weeknumber(as.Date("2000-12-28"))
 #> [1] 2000-W52
 ```
 
-Make week number object from year and week:
+For numeric offsets,
+[`weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/weeknumber.md)
+accepts integers and doubles. The low-level constructor
+[`new_weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/new_weeknumber.md)
+requires doubles.
+
+Use
+[`make_weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/make_weeknumber.md)
+for separate ISO year and week values. Invalid weeks produce `NA`. For
+example, 2020 had 53 ISO weeks and 2019 had 52.
 
 ``` r
 
@@ -45,7 +57,39 @@ make_weeknumber(2019:2020, 53)
 #> [1] <NA>     2020-W53
 ```
 
-Get year and week number from an object:
+The ISO week-year can differ from the calendar year. The first three
+days of January 2021 belonged to the last ISO week of 2020. Add a number
+to shift a week or subtract two weeks to measure the distance between
+them.
+
+``` r
+
+last <- as_weeknumber(as.Date("2021-01-01"))
+last
+#> <weeknumber[1]>
+#> [1] 2020-W53
+last + 1
+#> <weeknumber[1]>
+#> [1] 2021-W01
+last - make_weeknumber(2020, 1)
+#> [1] 52
+```
+
+Fractional offsets represent part of a week. Converting to a date gives
+the containing day, while converting to a date-time retains the local
+clock time.
+
+``` r
+
+half <- weeknumber(0.5)
+as.Date(half)
+#> [1] "2000-01-06"
+as.POSIXct(half, tz = "UTC")
+#> [1] "2000-01-06 12:00:00 UTC"
+```
+
+Extract the ISO year and week with
+[`year_week()`](https://hmalmedal.github.io/weeknumber/reference/year_week.md).
 
 ``` r
 
@@ -58,7 +102,9 @@ year_week(x)
 #> [1] 52  1  2 52  1 NA
 ```
 
-Print a tibble:
+### Plotting weeks
+
+Week numbers print as ISO year-week labels in a tibble.
 
 ``` r
 
@@ -83,7 +129,8 @@ print(d)
 #> 9 2000-W09 1.18
 ```
 
-Plot with week number scale:
+After attaching `weeknumber`, ggplot2 selects the week scale
+automatically.
 
 ``` r
 
@@ -94,3 +141,15 @@ print(p)
 ```
 
 ![](reference/figures/README-plot-1.png)
+
+Use `n.breaks` to request an approximate number of ticks. For exact tick
+locations and text, supply `breaks` and `labels` together.
+
+``` r
+
+p + scale_x_weeknumber(n.breaks = 3)
+p + scale_x_weeknumber(
+  breaks = make_weeknumber(2000, c(1, 5, 9)),
+  labels = c("Start", "Middle", "End")
+)
+```

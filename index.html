@@ -67,7 +67,7 @@
 <div class="section level2">
 <h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
-<p>Coercion to the week number class:</p>
+<p>Use <code><a href="reference/as_weeknumber.html">as_weeknumber()</a></code> to convert ISO week strings, factors, dates, date-times, or numeric offsets. Week zero is <code>2000-W01</code>, starting on Monday, 3 January 2000.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://hmalmedal.github.io/weeknumber/">weeknumber</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/as_weeknumber.html">as_weeknumber</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, <span class="fl">51</span><span class="op">:</span><span class="fl">52</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
@@ -79,7 +79,8 @@
 <span><span class="fu"><a href="reference/as_weeknumber.html">as_weeknumber</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2000-12-28"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;weeknumber[1]&gt;</span></span>
 <span><span class="co">#&gt; [1] 2000-W52</span></span></code></pre></div>
-<p>Make week number object from year and week:</p>
+<p>For numeric offsets, <code><a href="reference/weeknumber.html">weeknumber()</a></code> accepts integers and doubles. The low-level constructor <code><a href="reference/new_weeknumber.html">new_weeknumber()</a></code> requires doubles.</p>
+<p>Use <code><a href="reference/make_weeknumber.html">make_weeknumber()</a></code> for separate ISO year and week values. Invalid weeks produce <code>NA</code>. For example, 2020 had 53 ISO weeks and 2019 had 52.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/make_weeknumber.html">make_weeknumber</a></span><span class="op">(</span><span class="fl">2000</span><span class="op">:</span><span class="fl">2001</span>, <span class="fl">4</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;weeknumber[2]&gt;</span></span>
@@ -87,8 +88,26 @@
 <span><span class="fu"><a href="reference/make_weeknumber.html">make_weeknumber</a></span><span class="op">(</span><span class="fl">2019</span><span class="op">:</span><span class="fl">2020</span>, <span class="fl">53</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;weeknumber[2]&gt;</span></span>
 <span><span class="co">#&gt; [1] &lt;NA&gt;     2020-W53</span></span></code></pre></div>
-<p>Get year and week number from an object:</p>
+<p>The ISO week-year can differ from the calendar year. The first three days of January 2021 belonged to the last ISO week of 2020. Add a number to shift a week or subtract two weeks to measure the distance between them.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/as_weeknumber.html">as_weeknumber</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2021-01-01"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">last</span></span>
+<span><span class="co">#&gt; &lt;weeknumber[1]&gt;</span></span>
+<span><span class="co">#&gt; [1] 2020-W53</span></span>
+<span><span class="va">last</span> <span class="op">+</span> <span class="fl">1</span></span>
+<span><span class="co">#&gt; &lt;weeknumber[1]&gt;</span></span>
+<span><span class="co">#&gt; [1] 2021-W01</span></span>
+<span><span class="va">last</span> <span class="op">-</span> <span class="fu"><a href="reference/make_weeknumber.html">make_weeknumber</a></span><span class="op">(</span><span class="fl">2020</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 52</span></span></code></pre></div>
+<p>Fractional offsets represent part of a week. Converting to a date gives the containing day, while converting to a date-time retains the local clock time.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">half</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/weeknumber.html">weeknumber</a></span><span class="op">(</span><span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">half</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "2000-01-06"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="va">half</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "2000-01-06 12:00:00 UTC"</span></span></code></pre></div>
+<p>Extract the ISO year and week with <code><a href="reference/year_week.html">year_week()</a></code>.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/as_weeknumber.html">as_weeknumber</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, <span class="fl">51</span><span class="op">:</span><span class="fl">52</span>, <span class="cn">NA</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/year_week.html">year_week</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $year</span></span>
@@ -96,8 +115,11 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $week</span></span>
 <span><span class="co">#&gt; [1] 52  1  2 52  1 NA</span></span></code></pre></div>
-<p>Print a tibble:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="section level3">
+<h3 id="plotting-weeks">Plotting weeks<a class="anchor" aria-label="anchor" href="#plotting-weeks"></a>
+</h3>
+<p>Week numbers print as ISO year-week labels in a tibble.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://tibble.tidyverse.org/" class="external-link">tibble</a></span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html" class="external-link">tibble</a></span><span class="op">(</span></span>
@@ -117,13 +139,21 @@
 <span><span class="co">#&gt; 7 2000-W07 1.49 </span></span>
 <span><span class="co">#&gt; 8 2000-W08 1.19 </span></span>
 <span><span class="co">#&gt; 9 2000-W09 1.18</span></span></code></pre></div>
-<p>Plot with week number scale:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p>After attaching <code>weeknumber</code>, ggplot2 selects the week scale automatically.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">d</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html" class="external-link">geom_line</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-plot-1.png" alt="" width="100%"></p>
+<p>Use <code>n.breaks</code> to request an approximate number of ticks. For exact tick locations and text, supply <code>breaks</code> and <code>labels</code> together.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="reference/scale_weeknumber.html">scale_x_weeknumber</a></span><span class="op">(</span>n.breaks <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">+</span> <span class="fu"><a href="reference/scale_weeknumber.html">scale_x_weeknumber</a></span><span class="op">(</span></span>
+<span>  breaks <span class="op">=</span> <span class="fu"><a href="reference/make_weeknumber.html">make_weeknumber</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">9</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Start"</span>, <span class="st">"Middle"</span>, <span class="st">"End"</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

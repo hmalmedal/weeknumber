@@ -1,8 +1,8 @@
 # Extract ISO year and week components
 
 Returns the ISO 8601 year and week for a `weeknumber` vector. For
-convenience, character, factor, `Date`, `POSIXct`, and `POSIXlt` inputs
-are first converted with
+convenience, numeric, character, factor, `Date`, `POSIXct`, and
+`POSIXlt` inputs are first converted with
 [`as_weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/as_weeknumber.md).
 Fractional offsets return the ISO year and week containing that point in
 time.
@@ -17,8 +17,8 @@ year_week(x)
 
 - x:
 
-  A `weeknumber` vector, or an object coercible with
-  [`as_weeknumber()`](https://hmalmedal.github.io/weeknumber/reference/as_weeknumber.md).
+  A `weeknumber` vector, numeric week offsets, ISO week strings, a
+  factor of week strings, or a date or date-time vector.
 
 ## Value
 
